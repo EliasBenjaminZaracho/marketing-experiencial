@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marketing Experiencial — Tecnologías Inmersivas</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { height:100%; overflow:hidden; font-family:'Segoe UI', system-ui, -apple-system, sans-serif; background:#0d0b21; color:#fff; }
+  body { background: radial-gradient(1200px 800px at 85% -10%, rgba(124,77,255,.25), transparent 60%),
+                    radial-gradient(1000px 700px at -10% 110%, rgba(0,191,165,.18), transparent 60%),
+                    linear-gradient(135deg,#0d0b21 0%,#181342 55%,#0d0b21 100%); }
+
+  .deck { position:relative; width:100%; height:100%; }
+  .slide { position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+           opacity:0; transform:translateX(60px); transition:opacity .45s ease, transform .45s ease;
+           pointer-events:none; padding:4vh 6vw; }
+  .slide.active { opacity:1; transform:none; pointer-events:auto; }
+  .inner { max-width:1150px; width:100%; max-height:92vh; overflow-y:auto; }
+
+  .chip { display:inline-flex; align-items:center; gap:.45em; font-size:clamp(11px,1.4vw,14px); font-weight:600;
+          letter-spacing:.08em; text-transform:uppercase; padding:.45em 1em; border-radius:999px; margin-bottom:1.4em; }
+  .i1 { background:rgba(124,77,255,.16); color:#c7a8ff; border:1px solid rgba(124,77,255,.5);}
+  .i2 { background:rgba(0,191,165,.14); color:#6ee7d8; border:1px solid rgba(0,191,165,.5);}
+  .i3 { background:rgba(255,145,0,.13); color:#ffc46b; border:1px solid rgba(255,145,0,.5);}
+  .i4 { background:rgba(255,64,129,.13); color:#ff8ab8; border:1px solid rgba(255,64,129,.5);}
+
+  h1 { font-size:clamp(38px,6.2vw,76px); line-height:1.05; font-weight:800;
+       background:linear-gradient(90deg,#c7a8ff,#7cd6ff,#6ee7d8);
+       -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+  h2 { font-size:clamp(28px,4.4vw,52px); font-weight:800; margin-bottom:.6em; }
+  h3 { font-size:clamp(18px,2.4vw,26px); font-weight:700; margin-bottom:.35em; }
+  p, li { font-size:clamp(16px,2.1vw,23px); line-height:1.5; color:#dfe3f5; }
+  .sub { color:#aab2d8; }
+  ul { list-style:none; margin-top:1em; }
+  li { padding-left:1.4em; position:relative; margin-bottom:.65em; }
+  li::before { content:'▸'; position:absolute; left:0; color:#7cd6ff; font-weight:700; }
+  .accent { color:#c7a8ff; font-weight:700; }
+  .teal { color:#6ee7d8; font-weight:700; }
+  .orange { color:#ffc46b; font-weight:700; }
+  .pink { color:#ff8ab8; font-weight:700; }
+
+  .quote { border-left:4px solid #7c4dff; background:rgba(124,77,255,.10); padding:1em 1.3em; border-radius:0 14px 14px 0;
+           font-size:clamp(19px,2.6vw,30px); font-style:italic; margin-top:1em; color:#efeaff; }
+  .cards { display:grid; gap:16px; margin-top:1.2em; }
+  .c2 { grid-template-columns:repeat(2,1fr); } .c3 { grid-template-columns:repeat(3,1fr); }
+  @media (max-width:760px){ .c2,.c3{grid-template-columns:1fr;} }
+  .card { background:rgba(255,255,255,.055); border:1px solid rgba(255,255,255,.13); border-radius:18px; padding:1.1em 1.2em; }
+  .card p { font-size:clamp(14px,1.75vw,19px); color:#c9cfec; }
+  .tag { font-size:clamp(11px,1.35vw,14px); font-weight:800; letter-spacing:.1em; text-transform:uppercase; margin-bottom:.4em; }
+
+  .big { font-size:clamp(44px,7vw,92px); font-weight:900; line-height:1;
+         background:linear-gradient(90deg,#7cd6ff,#c7a8ff); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+  table.cmp { width:100%; border-collapse:collapse; margin-top:1em; }
+  table.cmp th, table.cmp td { padding:.7em .9em; text-align:left; font-size:clamp(14px,1.9vw,21px); border-bottom:1px solid rgba(255,255,255,.12); }
+  table.cmp th { color:#c7a8ff; font-size:clamp(13px,1.7vw,18px); text-transform:uppercase; letter-spacing:.06em; }
+  table.cmp td:first-child { color:#fff; font-weight:700; white-space:nowrap; }
+  .cols { display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-top:1.2em; }
+  @media (max-width:760px){ .cols{grid-template-columns:1fr;} }
+  .good li::before{ content:'✔'; color:#6ee7d8; }
+  .bad li::before{ content:'✕'; color:#ff8ab8; }
+
+  .ui { position:fixed; bottom:18px; right:22px; display:flex; gap:10px; z-index:50; }
+  .btn { width:46px; height:46px; border-radius:50%; border:1px solid rgba(255,255,255,.25); background:rgba(255,255,255,.07);
+         color:#fff; font-size:20px; cursor:pointer; backdrop-filter:blur(6px); transition:background .2s; }
+  .btn:hover { background:rgba(255,255,255,.2); }
+  .counter { position:fixed; bottom:30px; left:26px; font-size:15px; color:#8b93bd; z-index:50; letter-spacing:.05em; }
+  .bar { position:fixed; top:0; left:0; height:4px; width:0%;
+         background:linear-gradient(90deg,#7c4dff,#00bfa5); transition:width .35s ease; z-index:60; }
+  .hint { position:fixed; top:16px; right:22px; font-size:12.5px; color:#6f77a5; z-index:50; }
+</style>
+</head>
+<body>
+<div class="bar" id="bar"></div>
+<div class="hint">← → navegar · F pantalla completa</div>
+<div class="deck" id="deck">
+
+  <!-- 1 · PORTADA · I1 -->
+  <section class="slide"><div class="inner" style="text-align:center">
+    <div style="margin-bottom:1.6em"><span class="chip i1">Exposición · 5 minutos · Grupo de 4</span></div>
+    <h1>Marketing Experiencial<br>y Tecnologías Inmersivas</h1>
+    <p class="sub" style="margin-top:1.4em; font-size:clamp(17px,2.3vw,26px)">Cómo las marcas dejaron de contarnos cosas…<br>y empezaron a hacernos <span class="teal">vivirlas</span>.</p>
+    <p class="sub" style="margin-top:2.2em; font-size:15px">Integrante 1 → diapositivas 1-4 &nbsp;·&nbsp; Integrante 2 → 5-7 &nbsp;·&nbsp; Integrante 3 → 8-10 &nbsp;·&nbsp; Integrante 4 → 11-14</p>
+  </div></section>
+
+  <!-- 2 · GANCHO · I1 -->
+  <section class="slide"><div class="inner">
+    <span class="chip i1">Para empezar</span>
+    <h2>¿Qué tienen en común…</h2>
+    <div class="cards c3">
+      <div class="card"><h3 class="accent">🐶 Un filtro de Instagram</h3><p>que pone orejas de perro sobre tu cara en tiempo real.</p></div>
+      <div class="card"><h3 class="teal">🛋️ Ver un mueble en tu sala</h3><p>con el celular, antes de comprarlo, sin pisar la tienda.</p></div>
+      <div class="card"><h3 class="pink">🍟 Una Cajita Feliz</h3><p>de McDonald's que se transforma en unos lentes de realidad virtual.</p></div>
+    </div>
+    <div class="quote">Los tres son <b>marketing experiencial</b> con <b>tecnologías inmersivas</b>.<br>Y hoy te explicamos qué son y por qué lo usan todas las marcas.</div>
+  </div></section>
+
+  <!-- 3 · DEFINICIÓN · I1 -->
+  <section class="slide"><div class="inner">
+    <span class="chip i1">Concepto clave</span>
+    <h2>¿Qué es el marketing experiencial?</h2>
+    <div class="quote">Es la estrategia que busca conectar <span class="accent">emocionalmente</span> al consumidor con la marca mediante experiencias directas, memorables y participativas — en lugar de solo mostrar las características del producto.</div>
+    <ul>
+      <li>El protagonista ya no es el producto: es <b>el cliente y lo que siente</b>.</li>
+      <li>Popularizado por Bernd Schmitt (<i>Experiential Marketing</i>, 1999).</li>
+      <li>Juega con los 5 sentidos, las emociones, el pensamiento, la acción y la pertenencia a una comunidad.</li>
+      <li>El marketing tradicional <span class="orange">cuenta</span>; el experiencial <span class="teal">hace vivir</span>.</li>
+    </ul>
+  </div></section>
+
+  <!-- 4 · COMPARACIÓN · I1 -->
+  <section class="slide"><div class="inner">
+    <span class="chip i1">Cambio de paradigma</span>
+    <h2>Tradicional vs. Experiencial</h2>
+    <table class="cmp">
+      <tr><th></th><th>Marketing tradicional</th><th>Marketing experiencial</th></tr>
+      <tr><td>Comunicación</td><td class="sub">Unidireccional (marca → tú)</td><td class="teal">Bidireccional e interactiva</td></tr>
+      <tr><td>Rol del cliente</td><td class="sub">Espectador pasivo</td><td class="teal">Protagonista activo</td></tr>
+      <tr><td>Objetivo</td><td class="sub">Vender (transacción)</td><td class="teal">Conectar y fidelizar</td></tr>
+      <tr><td>Recuerdo</td><td class="sub">Se olvida rápido</td><td class="teal">Memorable → boca a boca</td></tr>
+    </table>
+  </div></section>
+
+  <!-- 5 · TECNOLOGÍAS INMERSIVAS · I2 -->
+  <section class="slide"><div class="inner">
+    <span class="chip i2">La tecnología detrás</span>
+    <h2>¿Qué son las tecnologías inmersivas?</h2>
+    <div class="quote">Son tecnologías que te <span class="teal">sumergen dentro de un mundo digital</span> o que traen <span class="accent">elementos digitales al mundo real</span>, estimulando varios sentidos y permitiendo interactuar en tiempo real.</div>
+    <ul>
+      <li>Hacen posible lo imposible: tocar lo virtual, estar en otro lugar, probar sin tener el producto.</li>
+      <li>Por eso son el gran motor del marketing experiencial actual.</li>
+    </ul>
+  </div></section>
+
+  <!-- 6 · TIPOS · I2 -->
+  <section class="slide"><div class="inner">
+    <span class="chip i2">Conoce las siglas</span>
+    <h2>Los 4 tipos que tenés que conocer</h2>
+    <div class="cards c2">
+      <div class="card"><div class="tag teal">VR — Realidad Virtual</div><p>Inmersión <b>total</b> en un mundo 100% digital con gafas o casco (Meta Quest, PSVR).<br>Ej.: test drive virtual de un Audi.</p></div>
+      <div class="card"><div class="tag accent">RA — Realidad Aumentada</div><p>Superpone elementos digitales <b>sobre</b> el mundo real desde tu celular.<br>Ej.: filtros de Instagram y TikTok.</p></div>
+      <div class="card"><div class="tag orange">MR — Realidad Mixta</div><p>Objetos virtuales que interactúan con tu entorno real en 3D (HoloLens, Vision Pro).</p></div>
+      <div class="card"><div class="tag pink">Metaverso</div><p>Mundos virtuales persistentes donde convivimos como avatares. Facebook apostó tan fuerte a esta idea que se renombró <b>Meta</b> y vende millones de lentes Quest.</p></div>
+    </div>
+  </div></section>
+
+  <!-- 7 · YA LAS USASTE · I2 -->
+  <section class="slide"><div class="inner">
+    <span class="chip i2">Spoiler</span>
+    <h2>Vos ya las usaste 😄</h2>
+    <ul>
+      <li>Si alguna vez pusiste un <b>filtro de carita de perro</b> en Instagram → usaste <span class="accent">realidad aumentada</span>.</li>
+      <li>Si te <b>probaste un maquillaje virtual</b> con la cámara de la app de Sephora → RA.</li>
+      <li>Si usaste unos <b>lentes de realidad virtual</b> en un evento o en lo de un amigo → <span class="teal">RV</span>.</li>
+      <li>Si viste un <b>mueble de IKEA</b> en tu casa con la app antes de comprarlo → RA.</li>
+    </ul>
+    <div class="quote">Las tecnologías inmersivas no son ciencia ficción: ya están en tu bolsillo.</div>
+  </div></section>
+
+  <!-- 8 · POR QUÉ FUNCIONA · I3 -->
+  <section class="slide"><div class="inner">
+    <span class="chip i3">El secreto</span>
+    <h2>¿Por qué funciona tan bien?</h2>
+    <div class="cards c3">
+      <div class="card"><h3 class="orange">🚧 Saturación</h3><p>Recibimos entre <b>3.000 y 5.000 impactos publicitarios al día</b>. El cerebro ignora la publicidad clásica.</p></div>
+      <div class="card"><h3 class="accent">🧠 Emoción = memoria</h3><p>Recordamos mucho mejor <b>lo que vivimos</b> que lo que vemos u oímos.</p></div>
+      <div class="card"><h3 class="teal">📣 Prescriptores</h3><p>El cliente vive → participa → <b>comparte en redes</b> (UGC) y recomienda la marca.</p></div>
+    </div>
+    <div class="quote">No se trata de contar la historia de la marca,<br>sino de que el cliente <span class="teal">viva la historia</span>.</div>
+  </div></section>
+
+  <!-- 9 · DATOS · I3 -->
+  <section class="slide"><div class="inner">
+    <span class="chip i3">Números que impresionan</span>
+    <h2>Datos clave</h2>
+    <div class="cards c2">
+      <div class="card" style="text-align:center"><div class="big">74%</div><p>de los consumidores se relaciona mejor con marcas que crean experiencias significativas <span class="sub">(Event Marketing Institute)</span></p></div>
+      <div class="card" style="text-align:center"><div class="big">-40%</div><p>puede reducirse las devoluciones al visualizar productos en realidad aumentada <span class="sub">(AR Insider / Shopify)</span></p></div>
+      <div class="card" style="text-align:center"><div class="big">20M+</div><p>de gafas <b>Meta Quest</b> vendidas en el mundo: la realidad virtual ya está en los hogares</p></div>
+      <div class="card" style="text-align:center"><div class="big">~38%</div><p>crecimiento anual proyectado del mercado RA/RV hacia 2035 <span class="sub">(≈83.800 M USD en 2025)</span></p></div>
+    </div>
+  </div></section>
+
+  <!-- 10 · CASOS · I3 -->
+  <section class="slide"><div class="inner">
+    <span class="chip i3">Marcas reales</span>
+    <h2>Casos de éxito</h2>
+    <div class="cards c2">
+      <div class="card"><h3 class="teal">IKEA Place</h3><p>Muebles reales a escala exacta en tu casa → más confianza, menos devoluciones.</p></div>
+      <div class="card"><h3 class="accent">Sephora Virtual Artist</h3><p>Probador de maquillaje virtual sobre tu propio rostro → más ventas online.</p></div>
+      <div class="card"><h3 class="orange">Coca-Cola</h3><p>Máquina de la Felicidad: una expendedora que regalaba pizza, flores y abrazos → millones de reproducciones en YouTube.</p></div>
+      <div class="card"><h3 class="pink">Pepsi MAX</h3><p>Su parada de bus en Londres se volvió un "portal": tigres y aliens aparecían en plena calle. Viral mundial.</p></div>
+      <div class="card"><h3 class="teal">Nike</h3><p>Probadores AR para zapatillas y tiendas experienciales como House of Innovation, donde probás y vivís la marca.</p></div>
+      <div class="card"><h3 class="accent">Burger King</h3><p>"Burn That Ad": quemabas anuncios de la competencia desde la app y ganabas un Whopper.</p></div>
+    </div>
+  </div></section>
+
+  <!-- 11 · TRAVIS SCOTT · I4 -->
+  <section class="slide"><div class="inner">
+    <span class="chip i4">Caso estrella</span>
+    <h2>La apuesta de Facebook: Meta 🥽</h2>
+    <p style="margin-top:.5em">En 2014, Facebook compró <b>Oculus</b>, una empresa de gafas de realidad virtual. En 2021 fue más lejos: cambió su nombre a <b>Meta</b>. Hoy construye el <b>metaverso</b>: un mundo digital donde podremos trabajar, comprar y socializar con lentes de RV y RA.</p>
+    <div class="cards c3">
+      <div class="card" style="text-align:center"><div class="big">2014</div><p>paga US$2.000M por <b>Oculus</b>, pionera en realidad virtual</p></div>
+      <div class="card" style="text-align:center"><div class="big">2021</div><p>Facebook se renombra <b>Meta</b>: toda la empresa gira hacia lo inmersivo</p></div>
+      <div class="card" style="text-align:center"><div class="big">+10.000M</div><p>dólares al año invierte hoy en hacer realidad el metaverso</p></div>
+    </div>
+    <div class="quote">Cuando la dueña de la red social más grande del mundo cambia de nombre por esta tendencia, ya no es una moda: es la evolución natural de internet.</div>
+  </div></section>
+
+  <!-- 12 · VENTAJAS/DESAFÍOS · I4 -->
+  <section class="slide"><div class="inner">
+    <span class="chip i4">Mirada crítica</span>
+    <h2>Ventajas y desafíos</h2>
+    <div class="cols">
+      <div class="card good"><h3 class="teal">Ventajas ✔</h3><ul>
+        <li>Conexión emocional y fidelidad a largo plazo</li>
+        <li>Diferenciación frente a la competencia</li>
+        <li>Viralización natural en redes</li>
+        <li>Menos devoluciones y dudas de compra</li>
+        <li>Métricas detalladas: interacción, alcance, tiempo</li>
+      </ul></div>
+      <div class="card bad"><h3 class="pink">Desafíos ✕</h3><ul>
+        <li>Costo elevado de hardware y desarrollo</li>
+        <li>Tecnología sin idea creativa no funciona</li>
+        <li>Barreras de acceso para ciertos públicos</li>
+        <li>Incomodidad física en RV (mareos)</li>
+        <li>Privacidad de los datos personales</li>
+      </ul></div>
+    </div>
+  </div></section>
+
+  <!-- 13 · FUTURO · I4 -->
+  <section class="slide"><div class="inner">
+    <span class="chip i4">Lo que viene</span>
+    <h2>El futuro es (aún) más inmersivo</h2>
+    <ul>
+      <li><span class="accent">WebAR:</span> realidad aumentada desde el navegador, sin descargar apps.</li>
+      <li><span class="teal">IA + RA/RV:</span> experiencias hiperpersonalizadas en tiempo real.</li>
+      <li><span class="pink">Metaverso:</span> mundos digitales donde se podrán abrir tiendas y hacer eventos — la gran apuesta de Meta, la empresa de Facebook.</li>
+      <li><span class="orange">Phygital:</span> fusión físico + digital en espacios comerciales (vallas 3D, espejos inteligentes).</li>
+    </ul>
+  </div></section>
+
+  <!-- 14 · CONCLUSIÓN · I4 -->
+  <section class="slide"><div class="inner" style="text-align:center">
+    <div style="margin-bottom:1.4em"><span class="chip i4">Conclusión</span></div>
+    <h2 style="font-size:clamp(30px,4.8vw,58px)">El consumidor dejó de ser espectador:<br>ahora es el <span style="background:linear-gradient(90deg,#c7a8ff,#7cd6ff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent">protagonista</span>.</h2>
+    <p class="sub" style="margin-top:1.2em">Las tecnologías inmersivas convierten la publicidad en recuerdos, emociones y conversaciones.<br>No es una moda: es la evolución natural de la relación entre marcas y personas.</p>
+    <h1 style="margin-top:1.2em; font-size:clamp(34px,5vw,64px)">¡Gracias! ¿Preguntas?</h1>
+  </div></section>
+
+</div>
+
+<div class="counter" id="counter">1 / 14</div>
+<div class="ui">
+  <button class="btn" onclick="nav(-1)" title="Anterior">‹</button>
+  <button class="btn" onclick="nav(1)" title="Siguiente">›</button>
+</div>
+
+<script>
+  const slides=[...document.querySelectorAll('.slide')]; let idx=0;
+  const bar=document.getElementById('bar'), counter=document.getElementById('counter');
+  function show(n){
+    idx=Math.max(0,Math.min(slides.length-1,n));
+    slides.forEach((s,k)=>s.classList.toggle('active',k===idx));
+    bar.style.width=(idx/(slides.length-1)*100)+'%';
+    counter.textContent=(idx+1)+' / '+slides.length;
+  }
+  function nav(d){ show(idx+d); }
+  document.addEventListener('keydown',e=>{
+    if(['ArrowRight','ArrowDown','PageDown',' '].includes(e.key)){ e.preventDefault(); nav(1); }
+    else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){ e.preventDefault(); nav(-1); }
+    else if(e.key==='Home'){ show(0); } else if(e.key==='End'){ show(slides.length-1); }
+    else if(e.key==='f'||e.key==='F'){ document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen(); }
+  });
+  let tx=null;
+  document.addEventListener('touchstart',e=>tx=e.touches[0].clientX);
+  document.addEventListener('touchend',e=>{ if(tx===null)return; const dx=e.changedTouches[0].clientX-tx;
+    if(Math.abs(dx)>50){ dx<0?nav(1):nav(-1); } tx=null; });
+  show(0);
+</script>
+</body>
+</html>
